@@ -21,13 +21,41 @@ const ZEIT_MS = 25e3;
 const mitZeit = () => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ZEIT_MS) : undefined);
 
 /* ---------- Zugang ---------- */
+// Version 66.1: Meldet Garmins Anmeldedienst einen Serverfehler (HTTP 500–504), versucht Dreiklang es noch zweimal kurz nacheinander
+// und schreibt ins Protokoll, was Garmin zurückgeschickt hat: Status, Server, Cloudflare-Kennung, Art und Anfang der Antwort – nie den Schlüssel.
+// Höchstens alle 10 Minuten kommt eine Gegenprobe mit einem erfundenen Schlüssel dazu: Antwortet Garmin darauf normal (401), erreicht dieser Server
+// Garmin richtig und der Fehler entsteht erst bei der Ausgabe des Tokens; kommt auch dort 5xx, stört etwas zwischen diesem Server und Garmin.
+const TOKEN_URL = BASE + '/personalapitoken-service/personal-api/personal-api-key/token';
+let GEGENPROBE = 0;
+const kopf = (r, k) => r.headers.get(k) || '-';
+const antwortKurz = (t, key) => String(t || '').split(key).join('‹Schlüssel›').replace(/[A-Za-z0-9_.-]{40,}/g, '‹lang›').replace(/\s+/g, ' ').trim().slice(0, 160) || 'leer';
+async function gegenprobe() {
+  if (Date.now() - GEGENPROBE < 600e3) return;
+  GEGENPROBE = Date.now();
+  const zufall = (n, abc) => Array.from(crypto.randomBytes(n)).map((b) => abc[b % abc.length]).join('');
+  const AN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const erfunden = zufall(4, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') + '_' + crypto.randomUUID() + '.' + crypto.randomUUID() + '.' + zufall(43, AN) + '.' + zufall(10, '0123456789');
+  try {
+    const r = await fetch(TOKEN_URL, { method: 'POST', headers: { Authorization: 'ApiKey ' + erfunden }, signal: mitZeit() });
+    const t = await r.text().catch(() => '');
+    console.error('Garmin-Gegenprobe mit erfundenem Schlüssel: HTTP ' + r.status + (r.status === 401 ? ' (normal)' : ' (auffällig)') + ' · ' + kopf(r, 'cf-ray') + ' · ' + kopf(r, 'content-type') + ' · ' + antwortKurz(t, erfunden));
+  } catch (e) { console.error('Garmin-Gegenprobe ohne Antwort: ' + (e && e.name)); }
+}
 // Token für einen API-Schlüssel holen; wirft eine verständliche Meldung, wenn Garmin ablehnt
 async function holeToken(schluessel) {
   const key = String(schluessel || '').trim();
   if (!key) throw Object.assign(new Error('Noch kein Garmin-Schlüssel – bitte unter Profil → Konto eintragen.'), { code: 'garmin_fehlt' });
   let r;
-  try { r = await fetch(BASE + '/personalapitoken-service/personal-api/personal-api-key/token', { method: 'POST', headers: { Authorization: 'ApiKey ' + key }, signal: mitZeit() }); }
-  catch (e) { throw new Error(e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'Garmin antwortet nicht (Zeitüberschreitung bei der Anmeldung) – später noch einmal versuchen.' : 'Garmin ist gerade nicht erreichbar – deine Daten bleiben, wie sie sind. Später noch einmal versuchen.'); }
+  for (let versuch = 1; ; versuch++) {
+    try { r = await fetch(TOKEN_URL, { method: 'POST', headers: { Authorization: 'ApiKey ' + key }, signal: mitZeit() }); }
+    catch (e) { throw new Error(e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'Garmin antwortet nicht (Zeitüberschreitung bei der Anmeldung) – später noch einmal versuchen.' : 'Garmin ist gerade nicht erreichbar – deine Daten bleiben, wie sie sind. Später noch einmal versuchen.'); }
+    if (r.status < 500 || r.status > 504) break;
+    const t = await r.text().catch(() => '');
+    console.error('Garmin-Anmeldung: HTTP ' + r.status + ' · Versuch ' + versuch + ' von 3 · ' + kopf(r, 'server') + ' · ' + kopf(r, 'cf-ray') + ' · ' + kopf(r, 'content-type') + ' · ' + antwortKurz(t, key));
+    if (versuch === 1) await gegenprobe();
+    if (versuch >= 3) throw new Error('Garmins Anmeldedienst meldet einen Serverfehler (HTTP ' + r.status + '). Deine gespeicherten Daten bleiben – Dreiklang versucht es beim nächsten Abruf wieder.');
+    await pause(versuch === 1 ? 1000 : 2500);
+  }
   if (r.status === 401 || r.status === 403 || r.status === 400) throw Object.assign(new Error('Garmin lehnt diesen Schlüssel ab. Ist er vollständig kopiert? Sonst ist seine Laufzeit abgelaufen – dann in Garmin Connect einen neuen erstellen.'), { code: 'garmin_abgelehnt' });
   if (!r.ok) throw new Error('Garmin-Anmeldung fehlgeschlagen (HTTP ' + r.status + ') – später noch einmal versuchen.');
   let t = (await r.text()).trim();
