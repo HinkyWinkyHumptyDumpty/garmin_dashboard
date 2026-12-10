@@ -1,0 +1,450 @@
+/* Dreiklang · Version 67 · iOS-Baukasten
+   Diese Datei ist die Quelle der Gestaltung – reines CSS, kein Generator, kein Bauschritt.
+   styles.css ist der Altbestand bis Version 66. Er liegt eine Ebene tiefer (@layer alt): was hier steht, gewinnt immer,
+   egal wie genau eine alte Regel zielt. Seite für Seite zieht der Altbestand hierher um.
+
+   Leitbild: fühlt sich an wie eine App auf dem iPhone (Apple Human Interface Guidelines) – ohne Apples Apps nachzubauen.
+   Schrift   die Systemschrift (auf dem iPhone SF Pro) für alle Wörter; Zahlen bleiben Archivo, schmal wie auf einem
+             Instrument – das ist die Handschrift von Dreiklang, zusammen mit der Skala.
+   Farbe     die Flächen und Textrollen von iOS, hell und dunkel. Farbe trägt Bedeutung: Zustand (grün, gelb, rot),
+             Sportart (Schwimmen blau, Rad orange, Laufen mint, Kraft violett) und Pink für „jetzt“ und „du“.
+   Hülle     Navigationsleiste mit großem Titel, der beim Scrollen in die Leiste wandert · Tab-Leiste aus Glas, die beim
+             Scrollen zurücktritt · gruppierte Listen wie in den Einstellungen · Details als Blatt von unten
+   Bausteine 1 Leiste · 2 großer Titel · 3 Tab-Leiste · 4 Liste · 5 Karte · 6 Blatt · 7 Zahl · 8 Segmente und Chips ·
+             9 Schalter · 10 Knopf – dazu Felder, Meldung und Leerzustand
+   Schriftgrade wie iOS: 34 großer Titel · 22 Abschnitt · 17 Text und Zeilen · 15 Unterzeile · 13 Fußnote · 11 Reiter
+   Ebenen    alt (styles.css) < kit (Abschnitte 1–15) < seiten (Abschnitt 16: Heute, Übersichten, Profil) */
+@layer alt, kit, seiten;
+
+@layer kit {
+/* =====================================================================
+   1 · Farben, Schrift, Formen
+   ===================================================================== */
+:root { --color-bg: #000; color-scheme: dark; }
+:root[data-theme="light"] { --color-bg: #f2f2f7; color-scheme: light; }
+:root[data-theme="dark"] { --color-bg: #000; color-scheme: dark; }
+
+.tf {
+  --tf-sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --tf-font: var(--tf-sys); --tf-round: var(--tf-sys); --tf-serif: var(--tf-sys);
+  --tf-zahl: "Archivo", var(--tf-sys); --tf-eng: 86%;
+  --tf-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Hell (iOS: gruppierter Hintergrund, Zellen weiß) */
+  --tf-bg: #f2f2f7; --tf-card: #ffffff; --tf-card2: #f2f2f7; --tf-fill: rgba(120, 120, 128, .16); --tf-fill2: rgba(120, 120, 128, .08);
+  --tf-fg: #000000; --tf-fg2: #5f5f64; --tf-fg3: #6c6c70; --tf-sep: rgba(60, 60, 67, .2); --tf-haar: rgba(60, 60, 67, .2);
+  --tf-grid: rgba(60, 60, 67, .1); --tf-axis: rgba(60, 60, 67, .32);
+  --tf-link: #000000; --tf-ak: #000000; --tf-knopf: #000000; --tf-knopf-t: #ffffff; --tf-sel: #ffffff; --tf-auf: #ffffff;
+  --tf-akzent: #d81b78; --tf-pink: #d81b78; --tf-fokus: #d81b78; --tf-brand: #000000;
+  --tf-green: #34c759; --tf-yellow: #ffcc00; --tf-red: #ff3b30; --tf-blue: #007aff; --tf-orange: #ff9500; --tf-mint: #00c7be;
+  --tf-purple: #af52de; --tf-teal: #30b0c7; --tf-indigo: #5856d6; --tf-gray: #8e8e93; --tf-gold: #b8870c;
+  --tf-green-t: #1d7a34; --tf-yellow-t: #7a6000; --tf-red-t: #d70015; --tf-blue-t: #0062cc; --tf-orange-t: #a64b00; --tf-mint-t: #00736c;
+  --tf-purple-t: #8944ab; --tf-teal-t: #00748a; --tf-indigo-t: #3634a3; --tf-pink-t: #b8156a;
+  --tf-rahmen: inset 0 0 0 1px var(--tf-haar); --tf-sel-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04);
+  --tf-schwebe: 0 18px 50px -10px rgba(0, 0, 0, .28);
+  --tf-tinte: #000000; --tf-buehne: #ffffff;
+  /* Formen: Zeilengruppen 18, Karten 22, Blatt 28, Knöpfe als Kapsel */
+  --tf-r1: 2px; --tf-r2: 8px; --tf-r3: 12px; --tf-r4: 14px; --tf-r5: 18px; --tf-r6: 22px; --tf-rv: 999px; --tf-r-blatt: 28px;
+  /* Bewegung: eine Feder wie bei iOS – für Blatt, Seitenwechsel und Reiter */
+  --tf-feder: cubic-bezier(.32, .72, 0, 1); --tf-ease: cubic-bezier(.25, .8, .25, 1);
+  /* Glas: Leiste oben, Reiter unten, Meldung */
+  --tf-glas: rgba(255, 255, 255, .72); --tf-glas-rand: rgba(0, 0, 0, .07); --tf-glas-licht: inset 0 1px 0 rgba(255, 255, 255, .8);
+  --tf-glas-schatten: 0 10px 30px -8px rgba(0, 0, 0, .2); --tf-leiste: rgba(242, 242, 247, .78);
+  --tf-schalter-an: #34c759; --tf-kachel: rgba(120, 120, 128, .12);
+}
+/* Dunkel: schon vor dem ersten Bild über <html data-theme> (frueh.js), danach am #tf (app.js) */
+:root[data-theme="dark"] .tf, .tf[data-theme="dark"] {
+  --tf-bg: #000000; --tf-card: #1c1c1e; --tf-card2: #2c2c2e; --tf-fill: rgba(120, 120, 128, .32); --tf-fill2: rgba(120, 120, 128, .18);
+  --tf-fg: #ffffff; --tf-fg2: #a1a1a6; --tf-fg3: #8e8e93; --tf-sep: rgba(84, 84, 88, .55); --tf-haar: rgba(84, 84, 88, .55);
+  --tf-grid: rgba(235, 235, 245, .1); --tf-axis: rgba(235, 235, 245, .3);
+  --tf-link: #ffffff; --tf-ak: #ffffff; --tf-knopf: #ffffff; --tf-knopf-t: #000000; --tf-sel: #636366; --tf-auf: #000000;
+  --tf-akzent: #ff4f96; --tf-pink: #ff4f96; --tf-fokus: #ff4f96; --tf-brand: #ffffff;
+  --tf-green: #30d158; --tf-yellow: #ffd60a; --tf-red: #ff453a; --tf-blue: #0a84ff; --tf-orange: #ff9f0a; --tf-mint: #63e6e2;
+  --tf-purple: #bf5af2; --tf-teal: #40c8e0; --tf-indigo: #7d7aff; --tf-gray: #8e8e93; --tf-gold: #e3b341;
+  --tf-green-t: var(--tf-green); --tf-yellow-t: var(--tf-yellow); --tf-red-t: #ff6961; --tf-blue-t: #409cff; --tf-orange-t: var(--tf-orange); --tf-mint-t: var(--tf-mint);
+  --tf-purple-t: var(--tf-purple); --tf-teal-t: var(--tf-teal); --tf-indigo-t: #9d9bff; --tf-pink-t: var(--tf-pink);
+  --tf-sel-shadow: 0 3px 8px rgba(0, 0, 0, .3); --tf-schwebe: 0 22px 60px -10px rgba(0, 0, 0, .8);
+  --tf-tinte: #ffffff; --tf-buehne: #1c1c1e;
+  --tf-glas: rgba(37, 37, 40, .62); --tf-glas-rand: rgba(255, 255, 255, .1); --tf-glas-licht: inset 0 1px 0 rgba(255, 255, 255, .12);
+  --tf-glas-schatten: 0 12px 36px -8px rgba(0, 0, 0, .7); --tf-leiste: rgba(0, 0, 0, .72);
+  --tf-schalter-an: #30d158; --tf-kachel: rgba(120, 120, 128, .26);
+}
+
+/* =====================================================================
+   2 · Grund: Text, Zahlen, Abstände
+   ===================================================================== */
+.tf { font-family: var(--tf-sys); font-size: calc(15px * var(--tf-fs)); line-height: 1.42; letter-spacing: 0;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.tf :where(.num) { font-family: var(--tf-zahl); font-stretch: var(--tf-eng); letter-spacing: -.01em; }
+.tf :where(.tf-u) { font-family: var(--tf-sys); font-stretch: 100%; }
+.tf :where(h1, h2, h3) { font-family: var(--tf-sys); }
+.tf :where(.tf-augenbraue) { font: 400 calc(13px * var(--tf-fs))/1.3 var(--tf-sys); color: var(--tf-fg2); letter-spacing: 0; }
+.tf :where(.tf-note, .tf-caption) { font-size: calc(13px * var(--tf-fs)); line-height: 1.45; color: var(--tf-fg2); }
+.tf :where(.tf-ico) { stroke-width: 1.7; }
+.tf :where(:focus-visible) { outline: 2px solid var(--tf-fokus); outline-offset: 2px; }
+.tf ::selection { background: color-mix(in srgb, var(--tf-akzent) 30%, transparent); }
+
+/* =====================================================================
+   3 · Baustein 1 – Navigationsleiste
+   Oben am Rand, 44 Punkt hoch. Ganz oben durchsichtig; sobald der große Titel darunter verschwindet, wird sie zu Glas
+   mit Haarlinie und zeigt den Titel klein in der Mitte (Klasse tf-gescrollt am #tf, gesetzt von app.js).
+   ===================================================================== */
+.tf .tf-oben { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; min-height: 44px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  margin: calc(-1 * max(12px, env(safe-area-inset-top))) calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  background: transparent; box-shadow: none; transition: background-color .25s var(--tf-ease), box-shadow .25s var(--tf-ease); }
+.tf.tf-gescrollt .tf-oben { background: var(--tf-leiste); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 .5px 0 var(--tf-sep); }
+.tf .tf-oben > .tf-zurueck, .tf .tf-oben > .tf-marke { grid-column: 1; justify-self: start; }
+.tf .tf-oben-t { grid-column: 2; grid-row: 1; max-width: 52vw; font: 600 calc(17px * var(--tf-fs-nav))/1.2 var(--tf-sys); letter-spacing: -.01em; color: var(--tf-fg);
+  opacity: 0; transform: translateY(4px); transition: opacity .2s var(--tf-ease), transform .25s var(--tf-feder); }
+.tf.tf-gescrollt .tf-oben-t { opacity: 1; transform: none; }
+.tf .tf-oben-r { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 8px; margin: 0; }
+.tf .tf-marke { display: none; }
+.tf .tf-zurueck { min-height: 44px; margin-left: 0; padding: 6px 10px 6px 4px; gap: 2px; border-radius: var(--tf-rv); max-width: 44vw;
+  font: 400 calc(17px * var(--tf-fs-nav))/1.2 var(--tf-sys); color: var(--tf-fg); letter-spacing: -.01em; }
+.tf .tf-zurueck .tf-ico { width: 26px; height: 26px; stroke-width: 2.2; margin-right: -2px; }
+.tf .tf-zurueck:active { opacity: .45; }
+/* rechts: runde Knöpfe aus Glas, 36 Punkt – Aktualisieren, Suche, du */
+.tf :is(.tf-sync, .tf-suchknopf, .tf-avknopf) { width: 36px; height: 36px; border-radius: 50%; color: var(--tf-fg); background: var(--tf-glas);
+  -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); box-shadow: 0 0 0 .5px var(--tf-glas-rand), var(--tf-glas-licht); }
+.tf :is(.tf-sync, .tf-suchknopf, .tf-avknopf) .tf-ico { width: 19px; height: 19px; stroke-width: 1.8; }
+.tf :is(.tf-sync, .tf-suchknopf, .tf-avknopf):active { transform: scale(.92); }
+.tf .tf-avknopf[aria-current="page"] { box-shadow: 0 0 0 1.5px var(--tf-fg); }
+@media (hover: hover) { .tf :is(.tf-sync, .tf-suchknopf, .tf-avknopf):hover { background: var(--tf-card); } }
+
+/* =====================================================================
+   4 · Baustein 2 – großer Titel
+   34 Punkt fett, links bündig unter der Leiste. Darunter höchstens eine Zeile in Grau.
+   ===================================================================== */
+.tf .tf-navkopf { padding: 2px 0 18px; }
+.tf .tf-navkopf h1, .tf #kopf .tf-title { margin: 0; font: 700 calc(34px * var(--tf-fs))/1.2 var(--tf-sys); letter-spacing: .011em; color: var(--tf-fg); overflow-wrap: normal; word-break: normal; }
+/* ein zu langes Wort macht den Titel kleiner (app.js, titelPassen) – es bricht nicht mitten im Wort um. Dafür darf die
+   Spalte nicht mit dem Wort mitwachsen (minmax(0, 1fr)), sonst läuft es über den Rand, statt gemessen zu werden. */
+.tf .tf-navkopf-t { grid-template-columns: minmax(0, 1fr); }
+.tf .tf-navkopf p { margin: 4px 0 0; font-size: calc(15px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg2); max-width: 62ch; }
+.tf #kopf { padding: 2px 0 14px; }
+
+/* =====================================================================
+   5 · Baustein 3 – Tab-Leiste aus Glas
+   Schwebt als Kapsel über dem Inhalt. Beim Runterscrollen tritt sie zurück (kleiner, nur Symbole), beim Hochscrollen
+   ist sie sofort wieder da (Klasse tf-klein, gesetzt von app.js). Der aktive Reiter liegt auf einer helleren Linse.
+   ===================================================================== */
+.tf-bottom { left: max(20px, env(safe-area-inset-left)); right: max(20px, env(safe-area-inset-right)); bottom: max(10px, calc(env(safe-area-inset-bottom) - 12px));
+  max-width: 420px; margin-inline: auto; padding: 4px; gap: 0; border-radius: var(--tf-rv);
+  background: var(--tf-glas); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 0 0 .5px var(--tf-glas-rand), var(--tf-glas-licht), var(--tf-glas-schatten);
+  transition: transform .4s var(--tf-feder), padding .4s var(--tf-feder), max-width .4s var(--tf-feder); }
+.tf-bottom button { min-height: 54px; padding: 6px 4px 5px; gap: 2px; border-radius: var(--tf-rv); font: 600 calc(10.5px * var(--tf-fs-nav))/1.15 var(--tf-sys); letter-spacing: 0; color: var(--tf-fg);
+  transition: background-color .25s var(--tf-ease), min-height .4s var(--tf-feder), color .2s var(--tf-ease); }
+.tf-bottom button .tf-ico { width: 24px; height: 24px; stroke-width: 1.8; }
+.tf-bottom button span { transition: opacity .2s var(--tf-ease), max-height .4s var(--tf-feder); max-height: 14px; }
+.tf-bottom button[aria-current="page"] { color: var(--tf-fg); background: var(--tf-fill2); }
+.tf-bottom button[aria-current="page"] .tf-ico { stroke-width: 2.1; }
+.tf-bottom button:not([aria-current="page"]) { color: color-mix(in srgb, var(--tf-fg) 72%, transparent); }
+.tf-bottom button[aria-current="page"]::before { content: none; }
+.tf-bottom button:active { transform: scale(.94); }
+.tf-bottom.tf-klein { max-width: 260px; padding: 3px; }
+.tf-bottom.tf-klein button { min-height: 44px; }
+.tf-bottom.tf-klein button span { opacity: 0; max-height: 0; }
+/* das Licht im Glas: hell eine zarte Kante oben, dunkel ein Hauch */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tf-bottom, .tf.tf-gescrollt .tf-oben, .tf :is(.tf-sync, .tf-suchknopf, .tf-avknopf) { background: var(--tf-card); }
+}
+
+/* =====================================================================
+   6 · Baustein 4 – gruppierte Liste (wie in den Einstellungen)
+   Eine Gruppe ist eine Fläche mit runden Ecken; Zeilen 17 Punkt, Unterzeile 15, Wert rechts in Grau, Pfeil ›.
+   Symbol in einer Kachel: grau für Wege, in der Farbe der Sportart, wenn die Zeile eine Sportart ist.
+   Die Trennlinie beginnt beim Text – nicht am Rand.
+   ===================================================================== */
+.tf .tf-links { margin-top: 0; border-radius: var(--tf-r5); background: var(--tf-card); box-shadow: none; }
+.tf .tf-links + .tf-links, .tf .tf-card + .tf-links, .tf .tf-links + .tf-card { margin-top: 16px; }
+.tf .tf-zeile { grid-template-columns: 30px minmax(0, 1fr) auto auto; gap: 12px; min-height: 52px; padding: 10px 14px 10px 16px; }
+.tf .tf-zeile + .tf-zeile::before { left: 58px; height: 1px; transform: scaleY(.5); transform-origin: top; background: var(--tf-sep); }
+.tf .tf-zeile:active { background: var(--tf-fill2); }
+@media (hover: hover) { .tf .tf-zeile:hover { background: color-mix(in srgb, var(--tf-fill2) 60%, transparent); } }
+.tf .tf-zeile-ico { width: 30px; height: 30px; border-radius: 8px; background: var(--tf-kachel); color: var(--tf-fg); font-size: calc(17px * var(--tf-fs)); }
+.tf .tf-zeile-ico .tf-ico { width: 18px; height: 18px; stroke-width: 1.8; }
+.tf .tf-zeile-ico.tf-sport, .tf .tf-zeile-ico[style*="--c"] { background: var(--c, var(--tf-kachel)); color: #fff; }
+.tf .tf-zeile-t b { font: 400 calc(17px * var(--tf-fs))/1.25 var(--tf-sys); letter-spacing: -.01em; color: var(--tf-fg); }
+.tf .tf-zeile-t small { margin-top: 2px; font-size: calc(15px * var(--tf-fs)); line-height: 1.3; color: var(--tf-fg2); }
+.tf .tf-zeile-t small .tf-dot, .tf .tf-zeile-t small i[class*="dot"] { vertical-align: .1em; }
+.tf .tf-reihe-w { font: 400 calc(17px * var(--tf-fs))/1 var(--tf-sys); font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--tf-fg2); white-space: nowrap; }
+.tf .tf-reihe-w .tf-u { font-size: calc(15px * var(--tf-fs)); margin-left: 3px; color: var(--tf-fg2); }
+.tf .tf-zeile .tf-chev, .tf .tf-zeile > .tf-ico:last-child { width: 14px; height: 14px; color: color-mix(in srgb, var(--tf-fg3) 75%, transparent); stroke-width: 2.4; }
+/* Abschnitt über einer Gruppe */
+.tf .tf-hub-sek { margin: 28px 4px 10px; font: 700 calc(22px * var(--tf-fs))/1.25 var(--tf-sys); letter-spacing: .01em; color: var(--tf-fg); }
+.tf .tf-hub-sek small { font: 400 calc(15px * var(--tf-fs))/1.3 var(--tf-sys); color: var(--tf-fg2); }
+/* Zeilen außerhalb einer Gruppe (Hinweise auf Heute): eine Zeile ist eine eigene Gruppe */
+.tf .tf-banner { gap: 12px; min-height: 60px; margin: 0 0 12px; padding: 12px 14px 12px 16px; border-radius: var(--tf-r5); background: var(--tf-card); box-shadow: none; }
+.tf .tf-banner .tf-badge { width: 30px; height: 30px; border-radius: 8px; background: var(--c, var(--tf-kachel)); color: #fff; font-size: 17px; }
+.tf .tf-banner .tf-badge:not([style*="--c"]) { color: var(--tf-fg); }
+.tf .tf-banner .tf-badge .tf-ico { width: 18px; height: 18px; stroke-width: 1.8; }
+.tf .tf-banner-t b { font: 400 calc(17px * var(--tf-fs))/1.25 var(--tf-sys); color: var(--tf-fg); }
+.tf .tf-banner-t small { font-size: calc(15px * var(--tf-fs)); line-height: 1.3; color: var(--tf-fg2); }
+.tf .tf-banner .tf-chev { width: 14px; height: 14px; color: color-mix(in srgb, var(--tf-fg3) 75%, transparent); stroke-width: 2.4; }
+
+/* =====================================================================
+   7 · Baustein 5 – Karte
+   Weiße (dunkel: graue) Fläche auf dem gruppierten Grund, Ecken 22, kein Rahmen, kein Schatten.
+   ===================================================================== */
+.tf .tf-card { border-radius: var(--tf-r6); background: var(--tf-card); box-shadow: none; }
+.tf .tf-card-head h2 { font: 600 calc(17px * var(--tf-fs))/1.3 var(--tf-sys); letter-spacing: -.01em; }
+.tf .tf-card-head .tf-sub { font-size: calc(15px * var(--tf-fs)); line-height: 1.35; color: var(--tf-fg2); }
+.tf .tf-card-head .tf-badge { color: var(--tf-fg2); }
+.tf :is(.tf-kachel, .tf-tile, .tf-hub-sum, .tf-login-box) { box-shadow: none; }
+.tf .tf-kv div { background: var(--tf-fill2); box-shadow: none; border-radius: var(--tf-r4); }
+.tf .tf-inst { border-radius: var(--tf-r6); }
+
+/* =====================================================================
+   8 · Baustein 7 – Zahl
+   Große Messwerte in Archivo, schmal; die Einheit in der Systemschrift daneben.
+   ===================================================================== */
+.tf .tf-inst-n { font-family: var(--tf-zahl); font-stretch: var(--tf-eng); }
+.tf :is(.tf-kpi .num, .tf-tile-val .num, .tf-hub-sum .num) { font-family: var(--tf-zahl); }
+
+/* =====================================================================
+   9 · Baustein 10 – Knöpfe
+   Kapseln. Haupt: gefüllt in der Textfarbe · normal: graue Füllung · schlicht: nur Text. Tippflächen ab 44 Punkt.
+   ===================================================================== */
+.tf .tf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: var(--tf-rv);
+  font: 600 calc(16px * var(--tf-fs))/1.15 var(--tf-sys); letter-spacing: -.01em; background: var(--tf-fill2); color: var(--tf-fg); box-shadow: none; }
+.tf .tf-btn:active { transform: scale(.97); opacity: .85; }
+.tf .tf-btn-primary { background: var(--tf-knopf); color: var(--tf-knopf-t); }
+.tf .tf-btn-plain { background: transparent; padding-inline: 10px; }
+.tf .tf-btn-klein { min-height: 34px; padding: 0 14px; font-size: calc(15px * var(--tf-fs)); }
+.tf .tf-btn-wide { width: 100%; min-height: 50px; font-size: calc(17px * var(--tf-fs)); }
+.tf .tf-btn-danger { background: color-mix(in srgb, var(--tf-red) 12%, transparent); color: var(--tf-red-t); box-shadow: none; }
+.tf .tf-btn-plain.tf-btn-danger { background: transparent; }
+@media (hover: hover) { .tf .tf-btn:hover { background: var(--tf-fill); } .tf .tf-btn-primary:hover { background: color-mix(in srgb, var(--tf-knopf) 86%, var(--tf-bg)); } .tf .tf-btn-plain:hover { background: var(--tf-fill2); } }
+.tf .tf-gym-link { font-weight: 600; }
+
+/* =====================================================================
+   10 · Baustein 8 – Segmente und Chips
+   Segmente: eine Kapsel mit grauer Spur, die Wahl liegt hell darauf. Chips: Kapseln, gewählt in der Textfarbe.
+   ===================================================================== */
+.tf :is(.tf-seg, .tf-tabs) { padding: 2px; gap: 0; border-radius: var(--tf-rv); background: var(--tf-fill2); box-shadow: none; }
+.tf :is(.tf-seg button, .tf-tab) { min-height: 32px; padding: 6px 14px; border-radius: var(--tf-rv); font: 500 calc(14px * var(--tf-fs))/1.15 var(--tf-sys); color: var(--tf-fg); }
+.tf :is(.tf-seg button[aria-pressed="true"], .tf-seg button[aria-selected="true"], .tf-tab[aria-selected="true"]) { background: var(--tf-sel); color: var(--tf-fg); font-weight: 600; box-shadow: var(--tf-sel-shadow); }
+.tf .tf-chipset button { min-height: 34px; padding: 6px 14px; border-radius: var(--tf-rv); background: var(--tf-fill2); color: var(--tf-fg); box-shadow: none; font: 500 calc(15px * var(--tf-fs))/1.15 var(--tf-sys); }
+.tf .tf-chipset button[aria-pressed="true"] { background: var(--tf-knopf); color: var(--tf-knopf-t); }
+.tf .tf-chipset.tf-distwahl { border-radius: var(--tf-rv); }
+.tf .tf-chip { border-radius: var(--tf-rv); background: var(--tf-fill2); color: var(--tf-fg2); }
+
+/* =====================================================================
+   11 · Felder
+   Wie Textfelder auf dem iPhone: graue Füllung, 17 Punkt, Ecken 12. Der Fokus zeigt sich als feine Linie.
+   ===================================================================== */
+.tf .tf-input { min-height: 44px; padding: 10px 14px; border-radius: var(--tf-r3); background: var(--tf-fill2); box-shadow: none; font: 400 calc(17px * var(--tf-fs))/1.25 var(--tf-sys); color: var(--tf-fg); }
+.tf .tf-input:focus { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tf-fg) 55%, transparent); }
+/* Auswahl und Textfeld wie das Eingabefeld: ohne Rand; die Auswahl mit einem kleinen Pfeil, damit man sieht, dass sie aufgeht */
+.tf :is(select, textarea).tf-input { border: 0; }
+.tf select.tf-input { padding-right: 38px; cursor: pointer; background-color: var(--tf-fill2);
+  background-image: linear-gradient(45deg, transparent 50%, var(--tf-fg2) 50%), linear-gradient(135deg, var(--tf-fg2) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+.tf .tf-pa-stand-w select.tf-input { background-image: none; } /* der Trainingsstand im Plan-Assistenten hat seinen eigenen Pfeil */
+.tf :is(.tf-field, .tf-lf) > span:first-child { font-size: calc(13px * var(--tf-fs)); color: var(--tf-fg2); }
+
+/* =====================================================================
+   12 · Baustein 9 – Schalter
+   51 × 31 Punkt, an ist grün (wie überall auf dem iPhone), der Knopf weiß mit leichtem Schatten.
+   ===================================================================== */
+.tf .tf-switch-ui { width: 51px; height: 31px; border-radius: var(--tf-rv); background: var(--tf-fill); }
+.tf .tf-switch-ui::after { top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 3px 1px rgba(0, 0, 0, .06); transition: transform .3s var(--tf-feder); }
+.tf .tf-switch input:checked + .tf-switch-ui { background: var(--tf-schalter-an); }
+.tf .tf-switch input:checked + .tf-switch-ui::after { background: #fff; transform: translateX(20px); }
+
+/* =====================================================================
+   13 · Baustein 6 – Blatt von unten
+   Ecken 28, Griff oben, Schließen als runder Knopf. Am Handy ziehst du es nach unten weg (wissen.js); am Laptop ist es
+   ein Fenster in der Mitte. Es fährt mit der Feder herein und hinaus.
+   ===================================================================== */
+.tf-sheet-box { width: min(100%, 640px); max-height: min(92vh, 900px); padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: var(--tf-r-blatt) var(--tf-r-blatt) 0 0;
+  background: var(--tf-card); box-shadow: var(--tf-schwebe); touch-action: pan-y; will-change: transform; }
+.tf-sheet-griff { width: 36px; height: 5px; margin: 0 auto 10px; border-radius: 3px; background: color-mix(in srgb, var(--tf-fg3) 45%, transparent); cursor: grab; }
+.tf-sheet-x { position: absolute; top: 12px; right: 14px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--tf-fill2); color: var(--tf-fg2); border: 0; }
+.tf-sheet-x .tf-ico { width: 14px; height: 14px; stroke-width: 2.6; }
+.tf-sheet-bg { background: rgba(0, 0, 0, .32); }
+:root[data-theme="dark"] .tf .tf-sheet-bg { background: rgba(0, 0, 0, .55); }
+@media (prefers-reduced-motion: no-preference) {
+  .tf-sheet:not([hidden]):not(.tf-da) .tf-sheet-box { animation: tf-k-blatt-auf .46s var(--tf-feder) both; } /* tf-da: hereingefahren (wissen.js) */
+  .tf-sheet:not([hidden]):not(.tf-da) .tf-sheet-bg { animation: tf-k-blende .3s ease-out both; }
+  .tf-sheet.tf-zu .tf-sheet-box { animation: tf-k-blatt-zu .26s cubic-bezier(.4, 0, 1, 1) both; }
+  .tf-sheet.tf-zu .tf-sheet-bg { animation: tf-k-blende .26s ease-in reverse both; }
+}
+.tf-sheet.tf-zieht .tf-sheet-box { animation: none !important; transition: none; }
+.tf-sheet.tf-zurueckfedern .tf-sheet-box { transition: transform .38s var(--tf-feder); }
+@keyframes tf-k-blatt-auf { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tf-k-blatt-zu { from { transform: translateY(var(--tf-zug, 0px)); } to { transform: translateY(100%); } }
+@keyframes tf-k-blende { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 700px) {
+  .tf-sheet-box { border-radius: var(--tf-r6); max-height: min(86vh, 860px); padding-bottom: 24px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tf-sheet:not([hidden]):not(.tf-da) .tf-sheet-box { animation: tf-k-fenster .32s var(--tf-feder) both; }
+    .tf-sheet.tf-zu .tf-sheet-box { animation: tf-k-fenster .2s ease-in reverse both; }
+  }
+}
+@keyframes tf-k-fenster { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+/* Kopf im Blatt: Titel in der Mitte wie bei iOS */
+.tf-sheet-inhalt > :first-child h2:first-child, .tf-sheet-inhalt .tf-blatt-titel { padding-right: 36px; }
+
+/* =====================================================================
+   14 · Meldung und Leerzustand
+   Meldung: eine dunkle Kapsel aus Glas über der Tab-Leiste. Leerzustand: Symbol, ein Satz, eine Handlung.
+   ===================================================================== */
+.tf-toast, .tf .tf-toast { bottom: calc(92px + env(safe-area-inset-bottom)); padding: 12px 18px; border-radius: var(--tf-rv);
+  background: rgba(28, 28, 30, .86); color: #fff; -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  font: 600 calc(15px * var(--tf-fs))/1.3 var(--tf-sys); box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .4); }
+.tf .tf-leer { border-radius: var(--tf-r6); }
+.tf .tf-leer h2 { font: 700 calc(22px * var(--tf-fs))/1.25 var(--tf-sys); }
+.tf .tf-leer-ico { width: 56px; height: 56px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 16px; background: var(--tf-kachel); color: var(--tf-fg); }
+
+/* =====================================================================
+   15 · Bewegung: Seitenwechsel wie auf dem iPhone
+   Vor: die Seite kommt von rechts · Zurück: von links · Reiter: blendet weich ein. Mit „weniger Bewegung“ nichts davon.
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .tf .tf-rein { animation: tf-k-rein .42s var(--tf-feder) both; }
+  .tf .tf-raus { animation: tf-k-raus .42s var(--tf-feder) both; }
+  .tf .tf-page-in { animation: tf-k-ein .3s var(--tf-ease) both; }
+  .tf .tf-page-in > * { animation: none; }
+}
+@keyframes tf-k-rein { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes tf-k-raus { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@keyframes tf-k-ein { from { opacity: 0; } to { opacity: 1; } }
+
+/* Laptop: Seitenleiste wie auf dem iPad – ruhige Fläche, die Wahl als Kapsel */
+@media (min-width: 900px) {
+  .tf .tf-oben { margin: -32px 0 0; padding: 16px 0 4px; }
+  .tf.tf-gescrollt .tf-oben { margin-inline: -24px; padding-inline: 24px; }
+  .tf .tf-tabbar { background: var(--tf-card); box-shadow: inset -1px 0 0 var(--tf-sep); }
+  :root[data-theme="light"] .tf .tf-tabbar { background: #fbfbfd; }
+  .tf .tf-groups button { min-height: 40px; border-radius: var(--tf-r3); font: 500 calc(15px * var(--tf-fs))/1.2 var(--tf-sys); color: var(--tf-fg); }
+  .tf .tf-groups button .tf-ico { color: var(--tf-fg2); }
+  .tf .tf-groups button[aria-current="page"] { background: var(--tf-fill); }
+  .tf .tf-groups button[aria-current="page"] .tf-ico { color: var(--tf-fg); }
+}
+}
+
+/* =====================================================================
+   16 · Seiten (Ebene „seiten“): Heute als Coach, Wochenrückblick, Blätter des Ablaufs
+   ===================================================================== */
+@layer seiten {
+/* gelbe Kacheln: dunkles Symbol – Weiß auf Gelb ist kaum lesbar */
+.tf .tf-zeile-ico[style*="--tf-yellow"], .tf .tf-banner .tf-badge[style*="--tf-yellow"] { color: #1c1c1e; }
+.tf .tf-ab-punkt { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c, var(--tf-gray)); }
+
+/* ---------- Heute: Kopf ---------- */
+.tf #kopf .tf-kopf-unter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; font-size: calc(15px * var(--tf-fs)); color: var(--tf-fg2); }
+.tf #kopf .tf-kopf-unter .tf-aktuell { margin: 0; }
+
+/* ---------- Heute: die Tune-Karte mit der Entscheidung ---------- */
+.tf #home-hero { display: grid; gap: 0; padding: 0; overflow: hidden; margin: 0 0 12px; }
+.tf #home-hero .tf-hero-tune { appearance: none; border: 0; background: none; width: 100%; margin: 0; padding: 16px 18px 14px; display: grid; gap: 14px; text-align: left; font: inherit; color: var(--tf-fg); cursor: pointer; border-radius: var(--tf-r6) var(--tf-r6) 0 0; }
+.tf #home-hero .tf-hero-tune:active { background: var(--tf-fill2); }
+.tf #home-hero .tf-hero-kopf .tf-augenbraue { font: 600 calc(15px * var(--tf-fs))/1.2 var(--tf-sys); color: var(--tf-fg); }
+.tf #home-hero .tf-hero-stand { font-size: calc(13px * var(--tf-fs)); color: var(--tf-fg2); }
+/* die Entscheidung: eine helle Fläche in der Karte – das Erste, was du liest */
+.tf .tf-hero-ent { margin: 0 10px 10px; padding: 0; border-radius: 16px; background: var(--tf-fill2); }
+.tf .tf-hero-ent[hidden] { display: none; }
+.tf .tf-hero-ent-b { appearance: none; border: 0; background: none; width: 100%; margin: 0; padding: 14px 12px 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px; text-align: left; font: inherit; color: var(--tf-fg); border-radius: 16px; }
+button.tf-hero-ent-b { cursor: pointer; }
+button.tf-hero-ent-b:active { background: var(--tf-fill2); }
+.tf .tf-hero-ent-b > :not(.tf-chev) { grid-column: 1; }
+.tf .tf-hero-ent-b > .tf-chev { grid-column: 2; grid-row: 1 / span 6; align-self: center; width: 14px; height: 14px; color: color-mix(in srgb, var(--tf-fg3) 75%, transparent); stroke-width: 2.4; }
+.tf .tf-hero-ent-k { font-size: calc(13px * var(--tf-fs)); color: var(--tf-fg2); }
+.tf .tf-hero-ent-t { display: flex; align-items: baseline; gap: 8px; font: 600 calc(20px * var(--tf-fs))/1.25 var(--tf-sys); letter-spacing: -.01em; }
+.tf .tf-hero-ent-t .tf-ab-punkt { transform: translateY(-1px); }
+.tf .tf-hero-ent-m { font-size: calc(15px * var(--tf-fs)); color: var(--tf-fg); }
+.tf .tf-hero-ent-v { font-weight: 600; } /* was die Empfehlung konkret hieße: „Leichter: 40 statt 50 min“ */
+.tf .tf-hero-ent-s { font-size: calc(15px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg2); }
+.tf .tf-hero-ent-w { font-size: calc(13px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg2); }
+.tf .tf-hero-ent-a { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+.tf .tf-hero-ent-a .tf-btn { background: var(--tf-card); }
+:root[data-theme="dark"] .tf .tf-hero-ent-a .tf-btn { background: var(--tf-fill); }
+/* drei Messwerte der Nacht – je ein Knopf, der ein Blatt öffnet */
+.tf #home-hero .tf-home-werte { padding: 0 8px; box-shadow: none; gap: 0; }
+.tf #home-hero .tf-home-w { appearance: none; border: 0; background: none; margin: 0; padding: 10px 10px 12px; border-radius: 14px; text-align: left; font: inherit; color: var(--tf-fg); cursor: pointer; box-shadow: none; display: grid; gap: 2px; align-content: start; }
+.tf #home-hero .tf-home-w:first-child { padding-left: 10px; }
+.tf #home-hero .tf-home-w + .tf-home-w { box-shadow: inset 1px 0 0 var(--tf-sep); border-radius: 0 14px 14px 0; }
+.tf #home-hero .tf-home-w:active { background: var(--tf-fill2); }
+.tf #home-hero .tf-home-w > span { font-size: calc(13px * var(--tf-fs)); color: var(--tf-fg2); }
+.tf #home-hero .tf-home-w b { font-family: var(--tf-zahl); font-stretch: var(--tf-eng); font-size: calc(24px * var(--tf-fs)); }
+.tf #home-hero .tf-home-w small { font-size: calc(12px * var(--tf-fs)); color: var(--tf-fg2); }
+/* warum Tune so steht: ein Satz, ein Pfeil */
+.tf #home-hero .tf-hero-warum { appearance: none; border: 0; background: none; width: 100%; margin: 0; padding: 12px 16px 14px 18px; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; color: var(--tf-fg2); cursor: pointer; box-shadow: inset 0 1px 0 var(--tf-sep); }
+.tf #home-hero .tf-hero-warum:empty { display: none; }
+.tf #home-hero .tf-hero-warum:active { background: var(--tf-fill2); }
+.tf #home-hero .tf-hero-warum .tf-hero-gestern { flex: 1; font-size: calc(13px * var(--tf-fs)); line-height: 1.4; }
+.tf #home-hero .tf-hero-warum .tf-hero-mehr { display: inline-flex; flex: none; font-size: 0; color: color-mix(in srgb, var(--tf-fg3) 75%, transparent); }
+.tf #home-hero .tf-hero-warum .tf-hero-mehr .tf-ico { width: 14px; height: 14px; stroke-width: 2.4; }
+.tf #heute > #home-hero + * { margin-top: 0; }
+@media (min-width: 900px) {
+  .tf #home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; }
+  .tf #home-hero .tf-hero-tune { grid-column: 1; grid-row: 1 / span 2; border-radius: var(--tf-r6) 0 0 0; padding: 20px 22px; }
+  .tf #home-hero .tf-hero-ent { grid-column: 2; grid-row: 1; margin: 12px 12px 8px 0; }
+  .tf #home-hero .tf-home-werte { grid-column: 2; grid-row: 2; align-self: end; padding: 0 8px 4px 0; }
+  .tf #home-hero .tf-hero-warum { grid-column: 1 / -1; }
+}
+
+/* ---------- Heute: Check nach der Einheit, Wochenrückblick ---------- */
+.tf :is(.tf-nachher, .tf-montag) { margin: 0 0 12px; padding: 16px; display: grid; gap: 10px; }
+.tf .tf-nachher-k { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tf .tf-nachher-k .tf-zeile-ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; }
+.tf .tf-nachher-t { display: grid; gap: 1px; min-width: 0; }
+.tf .tf-nachher-t b { font: 600 calc(17px * var(--tf-fs))/1.25 var(--tf-sys); color: var(--tf-fg); }
+.tf .tf-nachher-t small { font-size: calc(15px * var(--tf-fs)); color: var(--tf-fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf .tf-nachher-p, .tf .tf-montag-f { margin: 0; font-size: calc(15px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg2); }
+.tf .tf-nachher-a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tf .tf-nachher-mehr { margin: -2px 0 0; }
+.tf .tf-montag-l { margin: 0 -16px; border-radius: 0; background: transparent; }
+.tf .tf-montag-l .tf-zeile { min-height: 48px; }
+
+/* ---------- Blätter des Ablaufs ---------- */
+.tf .tf-blatt-titel { margin: 4px 0 2px; padding-right: 40px; font: 700 calc(22px * var(--tf-fs))/1.25 var(--tf-sys); letter-spacing: .005em; color: var(--tf-fg); }
+.tf .tf-blatt-sub { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: calc(15px * var(--tf-fs)); color: var(--tf-fg2); }
+.tf .tf-blatt-sub .tf-zeile-ico { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; flex: none; }
+.tf .tf-blatt-sub .tf-zeile-ico .tf-ico { width: 15px; height: 15px; }
+.tf .tf-mw-zahl { display: flex; align-items: baseline; gap: 4px; }
+.tf .tf-mw-zahl b { font: 500 calc(52px * var(--tf-fs))/1 var(--tf-zahl); font-stretch: var(--tf-eng); letter-spacing: -.02em; }
+.tf .tf-mw-zahl .tf-ab-punkt { margin-left: 8px; transform: translateY(-6px); }
+.tf .tf-mw-lage { margin: 6px 0 0; font-size: calc(17px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg); }
+.tf .tf-mw-fig { margin: 16px 0 0; padding: 12px 12px 8px; border-radius: 16px; background: var(--tf-fill2); }
+.tf .tf-mw-fig figcaption { margin-top: 4px; }
+.tf .tf-mw-chart { display: block; height: auto; }
+.tf .tf-mw-text { margin: 14px 0 0; font-size: calc(15px * var(--tf-fs)); line-height: 1.5; color: var(--tf-fg2); }
+.tf .tf-mw .tf-form-actions { margin-top: 18px; }
+.tf .tf-nh { display: grid; gap: 0; }
+.tf .tf-nh-teil { display: grid; gap: 10px; padding: 16px 0; box-shadow: inset 0 1px 0 var(--tf-sep); }
+.tf .tf-nh-teil:first-of-type { box-shadow: none; padding-top: 4px; }
+.tf .tf-nh-teil h3 { margin: 0; font: 600 calc(17px * var(--tf-fs))/1.3 var(--tf-sys); color: var(--tf-fg); }
+.tf .tf-nh-rpe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tf .tf-nh-rpe button { appearance: none; border: 0; min-height: 46px; border-radius: 12px; background: var(--tf-fill2); color: var(--tf-fg); font: 500 calc(20px * var(--tf-fs))/1 var(--tf-zahl); font-stretch: var(--tf-eng); cursor: pointer; }
+.tf .tf-nh-rpe button[aria-pressed="true"] { background: var(--tf-knopf); color: var(--tf-knopf-t); }
+.tf .tf-nh-rpe button:active { transform: scale(.95); }
+.tf .tf-nh-wort { margin: 0; font-size: calc(15px * var(--tf-fs)); color: var(--tf-fg); }
+.tf .tf-nh-weh { display: flex; width: 100%; }
+.tf .tf-nh-weh button { flex: 1; min-height: 36px; }
+.tf .tf-nh-orte[hidden] { display: none; }
+.tf .tf-nh-warn { margin: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--tf-red) 12%, transparent); font-size: calc(15px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg); }
+.tf .tf-nh-warn[hidden] { display: none; }
+.tf .tf-nh-fuss { padding-top: 8px; }
+
+/* ---------- Wochenrückblick ---------- */
+.tf .tf-ab .tf-hub-sek:first-child { margin-top: 4px; }
+.tf .tf-ab .tf-hub-sek { display: block; }
+.tf .tf-ab .tf-hub-sek small { display: block; margin-top: 2px; }
+.tf .tf-ab .tf-zeile-t small { white-space: normal; overflow: visible; text-overflow: clip; }
+.tf .tf-ab-lang { align-items: start; }
+.tf .tf-ab-lang .tf-zeile-ico { margin-top: 2px; }
+.tf .tf-ab-lang .tf-chev { align-self: center; }
+.tf .tf-ab-lang .tf-zeile-t small, .tf .tf-ab-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
+.tf .tf-ab-saetze { margin: 12px 4px 0; }
+.tf .tf-ab-fuss { margin: 20px 4px 0; }
+}
+@layer seiten {
+/* Version 67: dein Eindruck nach der Einheit im Fazit */
+.tf .tf-fz-eindruck { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: calc(15px * var(--tf-fs)); line-height: 1.4; color: var(--tf-fg); }
+.tf .tf-fz-eindruck > .tf-ico { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--tf-pink); }
+.tf .tf-bu-check { margin: 0; }
+.tf .tf-blatt-karte > .tf-card { margin: 0; padding: 0; background: transparent; }
+}
